@@ -103,7 +103,14 @@ export function rotation(players: Player[], depth?: DepthChart): { player: Playe
   }
   const ids = new Map(players.map((p) => [p.id, p]));
   const listed = [...depth.starters, ...depth.bench].filter((id, i, a) => ids.has(id) && a.indexOf(id) === i);
-  const order = [...listed.map((id) => ids.get(id)!), ...byOvr.filter((p) => !listed.includes(p.id))];
+  // Players not in the chart yet (traded for, signed, drafted) slot into the bench by rating
+  // and get that spot's normal minutes, instead of sitting at the end with none.
+  const order = listed.map((id) => ids.get(id)!);
+  const ovr = (p: Player) => overall(p.attributes, p.position);
+  for (const p of byOvr.filter((x) => !listed.includes(x.id))) {
+    const at = order.findIndex((q, i) => i >= Math.min(5, order.length) && ovr(q) < ovr(p));
+    order.splice(at < 0 ? order.length : at, 0, p);
+  }
   const starters = new Set(depth.starters.filter((id) => ids.has(id)));
   for (const p of order) if (starters.size < 5 && !starters.has(p.id)) starters.add(p.id);
   // Starters first, then the bench in order.

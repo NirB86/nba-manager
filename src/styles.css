@@ -1136,3 +1136,8 @@ tr.focus-row td:first-child { box-shadow: inset 3px 0 0 var(--team); }
   .ach-toast .ach-icon { font-size: 24px; }
   @keyframes ach-drop { from { transform: translate(-50%, -20px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
 }
+
+/* Inbox */
+.inbox-actions { display: inline-flex; gap: 8px; align-items: center; }
+.inbox-all { display: block; margin-top: 10px; font-weight: 700; font-size: 14px; }
+.inbox-full .inbox-from { display: block; }

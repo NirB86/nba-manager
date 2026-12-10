@@ -19,6 +19,7 @@ import { Trade } from './ui/screens/Trade';
 import { Scouting } from './ui/screens/Scouting';
 import { Offseason } from './ui/screens/Offseason';
 import { Achievements } from './ui/screens/Achievements';
+import { Inbox } from './ui/screens/Inbox';
 
 export function App() {
   const path = useRoute();
@@ -62,7 +63,7 @@ function Career({ saveId, rest }: { saveId: string; rest: string[] }) {
   }
 
   const [section = 'home', arg] = rest;
-  const sectionForNav = section === 'player' ? 'roster' : section === 'team' ? 'league' : section === 'game' ? 'schedule' : section === 'credits' ? 'settings' : section === 'offseason' ? 'home' : section === 'achievements' ? 'more' : section;
+  const sectionForNav = section === 'player' ? 'roster' : section === 'team' ? 'league' : section === 'game' ? 'schedule' : section === 'credits' ? 'settings' : section === 'offseason' ? 'home' : section === 'achievements' ? 'more' : section === 'inbox' ? 'home' : section;
   return (
     <CareerProvider key={save.id} initial={save}>
       <Shell section={sectionForNav}>
@@ -82,6 +83,7 @@ function Career({ saveId, rest }: { saveId: string; rest: string[] }) {
         {section === 'scouting' && <Scouting />}
         {section === 'offseason' && <Offseason />}
         {section === 'achievements' && <Achievements />}
+        {section === 'inbox' && <Inbox />}
         {section === 'game' && arg && <BoxScore gameId={arg} />}
       </Shell>
     </CareerProvider>

@@ -96,6 +96,18 @@ export function addMessage(save: SaveGame, m: InboxMessage) {
   let id = m.id;
   for (let n = 2; save.inbox.some((x) => x.id === id); n++) id = `${m.id}~${n}`;
   save.inbox.unshift(id === m.id ? m : { ...m, id });
+  // Keep the inbox (and the save) from growing forever: drop the oldest read messages, then the oldest.
+  if (save.inbox.length > INBOX_MAX) {
+    const extra = save.inbox.length - INBOX_MAX;
+    const oldRead = new Set(save.inbox.filter((x) => x.read).slice(-extra).map((x) => x.id));
+    save.inbox = save.inbox.filter((x) => !oldRead.has(x.id)).slice(0, INBOX_MAX);
+  }
+}
+
+export const INBOX_MAX = 250;
+
+export function markAllRead(save: SaveGame): SaveGame {
+  return save.inbox.some((m) => !m.read) ? { ...save, inbox: save.inbox.map((m) => (m.read ? m : { ...m, read: true })) } : save;
 }
 
 export interface SaveSummary {

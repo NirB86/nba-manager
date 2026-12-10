@@ -24,7 +24,7 @@ export function weeklyAiMoves(save: SaveGame, rng: Rng) {
     assignJersey(league, p);
   };
   const bestFree = (filter: (p: (typeof league.players)[number]) => boolean) =>
-    league.players.filter((p) => !p.teamId && filter(p)).sort((a, b) => playerOverall(b) - playerOverall(a))[0];
+    league.players.filter((p) => !p.teamId && !season.injuries?.[p.id] && filter(p)).sort((a, b) => playerOverall(b) - playerOverall(a))[0];
   const bought = new Set(season.boughtOut ?? []);
 
   for (const t of league.teams) {

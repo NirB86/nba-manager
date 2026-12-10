@@ -8,7 +8,7 @@ import { notify } from '../notify';
 import { ownerExpectation } from '../../game/career';
 import { conferenceRank, leagueWire, ownerMood } from '../../game/news';
 import { morale, MORALE_LABEL, type MoraleLevel } from '../../game/morale';
-import { addMessage, type SaveGame } from '../../storage/saves';
+import { addMessage, markAllRead, type SaveGame } from '../../storage/saves';
 import { useCareer } from '../career-context';
 import { photoSrc, Card, MoodPill, Pill, PlayerPhoto, TeamBadge, LeagueLogo } from '../components';
 import { money } from '../format';
@@ -422,7 +422,19 @@ export function Home({ messageId }: { messageId?: string }) {
       <LockerRoom />
       <SeasonHonors />
 
-      <Card title="Inbox" action={<Pill tone="accent">{save.inbox.filter((m) => !m.read).length} new</Pill>}>
+      <Card
+        title="Inbox"
+        action={
+          <span className="inbox-actions">
+            <Pill tone="accent">{save.inbox.filter((m) => !m.read).length} new</Pill>
+            {save.inbox.some((m) => !m.read) && (
+              <button type="button" className="btn btn-sm btn-ghost" onClick={() => update(markAllRead)}>
+                Mark all read
+              </button>
+            )}
+          </span>
+        }
+      >
         <ul className="inbox">
           {save.inbox.slice(0, 8).map((m) => (
             <li key={m.id} className={m.read ? '' : 'unread'}>
@@ -433,6 +445,11 @@ export function Home({ messageId }: { messageId?: string }) {
             </li>
           ))}
         </ul>
+        {save.inbox.length > 8 && (
+          <a className="inbox-all" href={href('c', save.id, 'inbox')}>
+            All messages ({save.inbox.length}) ›
+          </a>
+        )}
       </Card>
     </>
   );

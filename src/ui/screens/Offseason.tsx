@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { displayRating, fullName, marketSalary, playerAge, playerOverall, type Player } from '../../engine';
 import { fitReport } from '../../game/fit';
-import { FA_DAYS, askToday, declineOfferSheet, draftDone, draftPlayer, freeAgencyDay, matchOfferSheet, pendingOptions, setOptionChoice, simDraft, startFreeAgency, startNewSeason, startOffseason } from '../../game/offseason';
+import { FA_DAYS, askToday, cannotMatch, declineOfferSheet, draftDone, draftPlayer, freeAgencyDay, matchOfferSheet, pendingOptions, setOptionChoice, simDraft, startFreeAgency, startNewSeason, startOffseason } from '../../game/offseason';
 import { potentialRange } from '../../game/scouting';
 import { useCareer } from '../career-context';
 import { Card, DraftMark, Ovr, PlayerPhoto, TeamBadge } from '../components';
@@ -259,6 +259,7 @@ function FreeAgency({ busy, act }: { busy: boolean; act: (fn: () => void) => voi
       </section>
       {sheets.length > 0 && (
         <Card title="Offer sheets to answer" className="sheet-card">
+          {cannotMatch(save) && <p className="small bad-text">{cannotMatch(save)}</p>}
           <p className="muted small">Your restricted free agents signed offer sheets with other teams. Match to keep them on the same terms (Bird rights let you go over the cap), or let them go. Unanswered sheets are signed tomorrow.</p>
           <ul className="sheet-list">
             {sheets.map((sh) => {
@@ -276,7 +277,7 @@ function FreeAgency({ busy, act }: { busy: boolean; act: (fn: () => void) => voi
                     </span>
                   </span>
                   <span className="sheet-actions">
-                    <button type="button" className="btn btn-sm btn-primary" onClick={() => update((s) => matchOfferSheet(s, sh.playerId))}>
+                    <button type="button" className="btn btn-sm btn-primary" disabled={!!cannotMatch(save)} title={cannotMatch(save) ?? undefined} onClick={() => update((s) => matchOfferSheet(s, sh.playerId))}>
                       Match
                     </button>
                     <button type="button" className="btn btn-sm" onClick={() => update((s) => declineOfferSheet(s, sh.playerId))}>

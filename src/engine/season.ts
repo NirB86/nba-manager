@@ -64,6 +64,8 @@ export interface SeasonState {
   injuries?: Record<string, Injury>;
   /** Season awards, set when the regular season ends (Finals MVP after the Finals). */
   awards?: SeasonAwards;
+  /** Press conference topics already asked this season, with the day (so they are not repeated). */
+  pressAsked?: Record<string, number>;
   /** Veterans bought out after the trade deadline (they sign for the minimum). */
   boughtOut?: string[];
   buyoutsDone?: boolean;
@@ -362,9 +364,22 @@ function addStats(table: Record<string, StatTotals>, result: GameResult) {
 }
 
 /** Players available tonight: injured players sit, unless a team would have fewer than eight. */
+/** Injured players without a team still heal: about one game's worth every other day. */
+function healFreeAgents(league: LeagueFile, season: SeasonState) {
+  if (!season.injuries || season.day % 2 !== 0) return;
+  const teamOf = new Map(league.players.map((p) => [p.id, p.teamId]));
+  for (const [id, inj] of Object.entries(season.injuries)) {
+    if (!teamOf.has(id)) delete season.injuries[id];
+    else if (teamOf.get(id) === null && --inj.gamesLeft <= 0) delete season.injuries[id];
+  }
+}
+
 export function availablePlayers(league: LeagueFile, season: SeasonState, teamId: string) {
   const all = league.players.filter((p) => p.teamId === teamId);
   const healthy = all.filter((p) => !season.injuries?.[p.id] && !season.holdouts?.[p.id]);
+  // Two-way players are called up only when the team has fewer than 10 healthy standard players.
+  const standard = healthy.filter((p) => p.contract?.kind !== 'two-way');
+  if (standard.length >= 10) return standard;
   return healthy.length >= 8 ? healthy : all;
 }
 
@@ -416,6 +431,7 @@ export function simulateDay(league: LeagueFile, season: SeasonState, rng: Rng, k
     }
   };
   if (season.phase === 'done') return report;
+  healFreeAgents(league, season);
 
   if (season.phase === 'regular') {
     const today = season.games.filter((g) => g.day === season.day && g.hs === undefined);

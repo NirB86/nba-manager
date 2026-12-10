@@ -179,6 +179,8 @@ export function startFreeAgency(original: SaveGame, rng = new Rng(newSeed())): S
   rollOverLeagueYear(league);
   const year = league.meta.season;
 
+  renewStaff(save);
+  if (save.demands) for (const id of Object.keys(save.demands.requests)) if (league.players.find((p) => p.id === id)?.teamId !== me) delete save.demands.requests[id];
   const optionNews = applyOptions(save);
   const expiring = expiringPlayers(league);
   const mineLeft: string[] = [];
@@ -454,9 +456,15 @@ function signWith(save: SaveGame, p: Player, teamId: string, salary: number, yea
 }
 
 /** Match an offer sheet for your restricted free agent: he stays, on the same terms. */
+/** Why you cannot match an offer sheet right now (a full roster), or null. */
+export function cannotMatch(save: SaveGame): string | null {
+  const n = rosterOf(save.league, save.career.teamId).filter((p) => p.contract?.kind !== 'two-way').length;
+  return n >= save.league.settings.rosterMax ? `Your roster is full (${n} of ${save.league.settings.rosterMax}): waive or trade someone to match.` : null;
+}
+
 export function matchOfferSheet(original: SaveGame, playerId: string): SaveGame {
   const sheet = original.offseason?.offerSheets?.find((x) => x.playerId === playerId);
-  if (!sheet) return original;
+  if (!sheet || cannotMatch(original)) return original;
   const save = structuredClone(original);
   const o = save.offseason!;
   const p = save.league.players.find((x) => x.id === playerId)!;

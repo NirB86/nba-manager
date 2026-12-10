@@ -48,12 +48,16 @@ export function maybePress(save: SaveGame, rng: Rng) {
     expires: day + 7,
     season: year,
   });
+  const asked = (save.season.pressAsked ??= {});
+  // Not asked yet, or asked more than `days` ago (Infinity: once a season).
+  const fresh = (key: string, days = Infinity) => asked[key] === undefined || day - asked[key]! > days;
   const st = streakOf(save);
-  const requests = Object.entries(save.demands?.requests ?? {}).filter(([, r]) => r.leaked);
-  const lastTrade = (save.season.trades ?? []).filter((t) => t.teams.includes(save.career.teamId) && day - t.day <= 7).at(-1);
+  const requests = Object.entries(save.demands?.requests ?? {}).filter(([id, r]) => r.leaked && fresh(`request-${id}`));
+  const lastTrade = (save.season.trades ?? []).filter((t) => t.teams.includes(save.career.teamId) && day - t.day <= 7 && fresh(`trade-${t.day}`)).at(-1);
 
   if (requests.length) {
     const [id] = requests[0]!;
+    asked[`request-${id}`] = day;
     const p = save.league.players.find((x) => x.id === id);
     if (p) {
       save.press = make({
@@ -86,6 +90,7 @@ export function maybePress(save: SaveGame, rng: Rng) {
     }
   }
   if (lastTrade) {
+    asked[`trade-${lastTrade.day}`] = day;
     save.press = make({
       topic: 'trade',
       question: `Why did you make the trade for ${lastTrade.got.join(', ')}?`,
@@ -110,7 +115,8 @@ export function maybePress(save: SaveGame, rng: Rng) {
     });
     return;
   }
-  if (st && st.kind === 'L' && st.n >= 4) {
+  if (st && st.kind === 'L' && st.n >= 4 && fresh('losing', 21)) {
+    asked.losing = day;
     save.press = make({
       topic: 'losing',
       question: `${st.n} losses in a row. What is going wrong?`,
@@ -136,7 +142,8 @@ export function maybePress(save: SaveGame, rng: Rng) {
     });
     return;
   }
-  if (st && st.kind === 'W' && st.n >= 6) {
+  if (st && st.kind === 'W' && st.n >= 6 && fresh('winning', 21)) {
+    asked.winning = day;
     save.press = make({
       topic: 'winning',
       question: `${st.n} straight wins. Is this a championship team?`,
@@ -161,7 +168,8 @@ export function maybePress(save: SaveGame, rng: Rng) {
     });
     return;
   }
-  if (save.season.phase === 'playoffs' && !save.season.series.some((s) => s.round >= 2)) {
+  if (save.season.phase === 'playoffs' && !save.season.series.some((s) => s.round >= 2) && fresh('playoffs')) {
+    asked.playoffs = day;
     save.press = make({
       topic: 'playoffs',
       question: 'The playoffs are here. What is the goal?',
@@ -187,7 +195,8 @@ export function maybePress(save: SaveGame, rng: Rng) {
     });
     return;
   }
-  if (save.season.phase === 'regular' && rng.chance(0.15)) {
+  if (save.season.phase === 'regular' && fresh('youth', 60) && rng.chance(0.15)) {
+    asked.youth = day;
     save.press = make({
       topic: 'youth',
       question: 'How do you balance playing the young guys and winning now?',
