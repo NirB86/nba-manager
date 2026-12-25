@@ -1,3 +1,4 @@
+import { ArenaScene } from '../ArenaScene';
 import { useEffect, useRef, useState } from 'react';
 import { deleteSave, exportSave, importSaveFile, listSaves, loadSave, type SaveSummary } from '../../storage/saves';
 import { playerOverall, type LeagueFile } from '../../engine';
@@ -64,7 +65,8 @@ export function MainMenu() {
   const showInstallHint = isIos() && !isStandalone();
 
   return (
-    <div className={`menu ${league ? 'menu-live' : ''}`}>
+    <ArenaScene>
+    <div className={`menu menu-arena ${league ? 'menu-live' : ''}`}>
       <div className="menu-hero">
         {league && <HeroWall league={league.league} />}
         {league?.league.meta.logo ? (
@@ -73,7 +75,7 @@ export function MainMenu() {
           <img src="icons/favicon.svg" alt="" width={72} height={72} />
         )}
         <MusicButton className="menu-music" />
-        <span className="eyebrow">Basketball franchise management</span>
+        <span className="eyebrow jumbo-kicker">Basketball franchise management</span>
         <h1>
           NBA <span>Manager</span>
         </h1>
@@ -150,6 +152,7 @@ export function MainMenu() {
       </div>
       <footer className="menu-footer muted small">© 2026 NirB86 · v{__APP_VERSION__} · Your careers are saved on this device</footer>
     </div>
+    </ArenaScene>
   );
 }
 
