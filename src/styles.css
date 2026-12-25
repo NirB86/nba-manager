@@ -1197,3 +1197,8 @@ tr.focus-row td:first-child { box-shadow: inset 3px 0 0 var(--team); }
 .gate-perks { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .gate-perks li { display: grid; gap: 4px; justify-items: center; text-align: center; padding: 10px 6px; border-radius: 10px; background: rgba(10, 12, 20, .55); border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(6px); font-size: 12px; font-weight: 700; color: rgba(255,255,255,.9); line-height: 1.25; }
 .gate-perks li span { font-size: 20px; }
+
+.gate-alt { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; padding: 0 16px; border: 2px solid rgba(255,255,255,.5); border-radius: 10px; background: rgba(10, 12, 20, .55); backdrop-filter: blur(6px); color: #fff; font-family: var(--label); font-weight: 800; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+.gate-alt:hover { border-color: #fff; background: rgba(10, 12, 20, .75); }
+.gate-msg ul { margin: 6px 0 0; padding-left: 18px; font-weight: 500; }
+.pass h2 { font-size: 22px; }

@@ -11,6 +11,7 @@ import { TIER_LABEL, createCareer, ownerExpectation } from '../../game/career';
 import { putSave, requestPersistence, type CareerSettings, type Difficulty, type Role, type ScoutingDepth, type SimMode } from '../../storage/saves';
 import { Ovr, Segmented, TeamBadge } from '../components';
 import { money } from '../format';
+import { ArenaScene } from '../ArenaScene';
 import { href, navigate } from '../router';
 import { cachedLeague } from '../../cloud/sync';
 
@@ -82,41 +83,66 @@ export function NewCareer() {
     />
   );
 
-  if (cloudLeague === undefined && !imported) return <div className="loading">Loading the league…</div>;
+  if (cloudLeague === undefined && !imported) {
+    return (
+      <ArenaScene>
+        <div className="gate">
+          <header className="jumbotron">
+            <span className="jumbo-kicker">NBA Manager · New career</span>
+            <h1 className="jumbo-title">Warming up…</h1>
+            <span className="jumbo-ticker">
+              <b>LIVE</b> Loading the league
+            </span>
+          </header>
+        </div>
+      </ArenaScene>
+    );
+  }
 
   if (!league) {
     return (
-      <div className="wizard">
-        <header className="wizard-head">
-          <a className="back-link" href={href()}>
+      <ArenaScene>
+        <div className="gate">
+          <a className="gate-back" href={href()}>
             ← Main menu
           </a>
-          <h1>New career</h1>
-        </header>
-        <div className="wizard-body narrow">
-          <div className="card">
-            <h2>Get the NBA league</h2>
-            <p className="muted" style={{ marginTop: 8 }}>
-              Sign in once and the game downloads the current NBA rosters, contracts and photos. Updates arrive automatically after that.
-            </p>
-            <div className="row-actions">
-              <a className="btn btn-primary" href={href('account')}>
-                Sign in
-              </a>
+          <header className="jumbotron">
+            <span className="jumbo-kicker">NBA Manager · Tip-off</span>
+            <h1 className="jumbo-title">New career</h1>
+            <span className="jumbo-ticker">
+              <b>LIVE</b> 30 teams · real rosters · contracts · your franchise
+            </span>
+          </header>
+          <div className="gate-body">
+            <div className="card pass">
+              <h2>Get the NBA league</h2>
+              <p className="muted" style={{ marginTop: 8 }}>
+                Sign in once and the game downloads the current NBA rosters, contracts and photos. Updates arrive automatically after that.
+              </p>
+              <div className="row-actions">
+                <a className="btn btn-primary btn-lg" href={href('account')}>
+                  Sign in
+                </a>
+              </div>
             </div>
+            {importMsg && importMsg.errors.length > 0 && (
+              <div className="gate-msg bad">
+                <strong>That league file has problems:</strong>
+                <ul>{importMsg.errors.slice(0, 8).map((e) => <li key={e}>{e}</li>)}</ul>
+              </div>
+            )}
+            <button type="button" className="gate-alt" onClick={() => fileInput.current?.click()}>
+              <span aria-hidden>📂</span> Or load a league file from this device
+            </button>
+            {fileInputEl}
+            <ul className="gate-perks">
+              <li><span>🏆</span>Build a champion</li>
+              <li><span>🤝</span>Trades, drafts and free agency</li>
+              <li><span>🎮</span>Coach games live in 2D</li>
+            </ul>
           </div>
-          {importMsg && importMsg.errors.length > 0 && (
-            <div className="error-box">
-              <strong>That league file has problems:</strong>
-              <ul>{importMsg.errors.slice(0, 8).map((e) => <li key={e}>{e}</li>)}</ul>
-            </div>
-          )}
-          <button type="button" className="btn btn-ghost" onClick={() => fileInput.current?.click()}>
-            Or load a league file from this device
-          </button>
-          {fileInputEl}
         </div>
-      </div>
+      </ArenaScene>
     );
   }
 
