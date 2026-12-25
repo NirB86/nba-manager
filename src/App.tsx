@@ -24,7 +24,7 @@ import { Inbox } from './ui/screens/Inbox';
 export function App() {
   const path = useRoute();
   const [first] = path;
-  if (first === 'account') return <div className="arena"><Account /></div>;
+  if (first === 'account') return <div className="arena"><Account step={path[1]} /></div>;
   if (first === 'new') return <div className="arena"><NewCareer /></div>;
   if (first === 'c' && path[1]) return <Career saveId={path[1]} rest={path.slice(2)} />;
   return <div className="arena"><MainMenu /></div>;

@@ -1,14 +1,18 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { cloudConfigured, currentUser, signIn, signOut, signUp } from '../../cloud/cloud';
+import { cloudConfigured, currentUser, requestPasswordReset, signIn, signOut, signUp, updatePassword } from '../../cloud/cloud';
 import { syncLeague } from '../../cloud/sync';
 import { href, navigate } from '../router';
 
-export function Account() {
-  const [mode, setMode] = useState<'signin' | 'signup'>('signin');
+/** `step`: "reset" after opening a password reset link (signed in, choose a new password), "reset-expired" when the link did not work. */
+export function Account({ step }: { step?: string }) {
+  const [mode, setMode] = useState<'signin' | 'signup' | 'forgot'>(step === 'reset-expired' ? 'forgot' : 'signin');
+  const [password2, setPassword2] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<{ text: string; tone: 'error' | 'ok' } | null>(null);
+  const [message, setMessage] = useState<{ text: string; tone: 'error' | 'ok' } | null>(
+    step === 'reset-expired' ? { tone: 'error', text: 'That reset link has expired or was already used. Ask for a new one below.' } : null,
+  );
   const [userEmail, setUserEmail] = useState<string | null | undefined>(undefined);
 
   useEffect(() => {
@@ -20,6 +24,11 @@ export function Account() {
     setBusy(true);
     setMessage(null);
     try {
+      if (mode === 'forgot') {
+        await requestPasswordReset(email.trim());
+        setMessage({ tone: 'ok', text: `If ${email.trim()} has an account, a reset link is on its way. Open it on this device, then choose a new password.` });
+        return;
+      }
       if (mode === 'signup') {
         const mustConfirm = await signUp(email.trim(), password);
         if (mustConfirm) {
@@ -59,10 +68,43 @@ export function Account() {
         <a className="back-link" href={href()}>
           ← Main menu
         </a>
-        <h1>{userEmail ? 'Account' : mode === 'signin' ? 'Sign in' : 'Create account'}</h1>
+        <h1>{userEmail ? (step === 'reset' ? 'New password' : 'Account') : mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Reset password'}</h1>
       </header>
       <div className="wizard-body narrow">
-        {userEmail ? (
+        {userEmail && step === 'reset' ? (
+          <form
+            className="card"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (password !== password2) return setMessage({ tone: 'error', text: 'The two passwords do not match.' });
+              setBusy(true);
+              setMessage(null);
+              void updatePassword(password)
+                .then(async () => {
+                  setMessage({ tone: 'ok', text: 'Password changed. You are signed in. Downloading the NBA league…' });
+                  await syncLeague();
+                  navigate();
+                })
+                .catch((err: unknown) => setMessage({ tone: 'error', text: err instanceof Error ? err.message : 'Could not change the password.' }))
+                .finally(() => setBusy(false));
+            }}
+          >
+            <p style={{ marginBottom: 16 }}>
+              Choose a new password for <strong>{userEmail}</strong>.
+            </p>
+            <label className="field" htmlFor="new-password">
+              <span>New password</span>
+              <input id="new-password" className="input" type="password" autoComplete="new-password" minLength={6} required value={password} onChange={(e) => setPassword(e.target.value)} />
+            </label>
+            <label className="field" htmlFor="new-password-2">
+              <span>Repeat it</span>
+              <input id="new-password-2" className="input" type="password" autoComplete="new-password" minLength={6} required value={password2} onChange={(e) => setPassword2(e.target.value)} />
+            </label>
+            <button className="btn btn-primary btn-lg" type="submit" disabled={busy}>
+              {busy ? 'Please wait…' : 'Save new password'}
+            </button>
+          </form>
+        ) : userEmail ? (
           <div className="card">
             <p>
               Signed in as <strong>{userEmail}</strong>. The NBA league updates automatically when you open the game.
@@ -82,29 +124,38 @@ export function Account() {
         ) : (
           <form className="card" onSubmit={(e) => void submit(e)}>
             <p className="muted" style={{ marginBottom: 16 }}>
-              Sign in to download the current NBA league with rosters, contracts and player photos. Your careers stay on this device.
+              {mode === 'forgot'
+                ? "Enter your account's email. We will send you a link that brings you back here to choose a new password."
+                : 'Sign in to download the current NBA league with rosters, contracts and player photos. Your careers stay on this device.'}
             </p>
             <label className="field" htmlFor="email">
               <span>Email</span>
               <input id="email" className="input" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
             </label>
-            <label className="field" htmlFor="password">
-              <span>Password</span>
-              <input
-                id="password"
-                className="input"
-                type="password"
-                autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-                minLength={6}
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </label>
+            {mode !== 'forgot' && (
+              <label className="field" htmlFor="password">
+                <span>Password</span>
+                <input
+                  id="password"
+                  className="input"
+                  type="password"
+                  autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+                  minLength={6}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              </label>
+            )}
             <button className="btn btn-primary btn-lg" type="submit" disabled={busy}>
-              {busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : 'Create account'}
+              {busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Email me a reset link'}
             </button>
-            <button className="btn btn-ghost" type="button" style={{ marginTop: 12 }} onClick={() => setMode(mode === 'signin' ? 'signup' : 'signin')}>
+            {mode === 'signin' && (
+              <button className="btn btn-ghost" type="button" style={{ marginTop: 12 }} onClick={() => { setMode('forgot'); setMessage(null); }}>
+                Forgot password?
+              </button>
+            )}
+            <button className="btn btn-ghost" type="button" style={{ marginTop: 12 }} onClick={() => { setMode(mode === 'signup' ? 'signin' : mode === 'forgot' ? 'signin' : 'signup'); setMessage(null); }}>
               {mode === 'signin' ? 'New here? Create an account' : 'Have an account? Sign in'}
             </button>
           </form>

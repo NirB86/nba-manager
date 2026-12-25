@@ -58,6 +58,53 @@ export async function signUp(email: string, password: string): Promise<boolean> 
   return !data.session;
 }
 
+/** Email a password reset link. The link brings the player back to this game, signed in, to choose a new password. */
+export async function requestPasswordReset(email: string): Promise<void> {
+  const c = cloud();
+  if (!c) throw new Error('Cloud is not set up yet.');
+  const { error } = await c.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}${window.location.pathname}` });
+  if (error) throw new Error(friendly(error.message));
+}
+
+/** Set a new password for the signed-in player (after opening a reset link). */
+export async function updatePassword(password: string): Promise<void> {
+  const c = cloud();
+  if (!c) throw new Error('Cloud is not set up yet.');
+  const { error } = await c.auth.updateUser({ password });
+  if (error) throw new Error(friendly(error.message));
+}
+
+/**
+ * Opening the reset link from the email lands on the game with the sign-in
+ * details in the address (#access_token=…&type=recovery), or an error if the
+ * link expired. Let the cloud client read them, then go to the Account screen.
+ * Returns true when the address was a reset link.
+ */
+export function handleAuthRedirect(go: (...parts: string[]) => void): boolean {
+  const h = window.location.hash;
+  if (/error_code=|error_description=/.test(h) && /otp|expired|access_denied/i.test(h)) {
+    go('account', 'reset-expired');
+    return true;
+  }
+  if (!/type=recovery/.test(h) || !/access_token=/.test(h)) return false;
+  const c = cloud();
+  if (!c) return false;
+  // If the link cannot be confirmed (bad link, no connection), say so instead of waiting forever.
+  let settled = false;
+  const finish = (ok: boolean) => {
+    if (settled) return;
+    settled = true;
+    go('account', ok ? 'reset' : 'reset-expired');
+  };
+  const timer = setTimeout(() => finish(false), 10_000);
+  c.auth
+    .getSession()
+    .then(({ data }) => finish(!!data.session))
+    .catch(() => finish(false))
+    .finally(() => clearTimeout(timer));
+  return true;
+}
+
 export async function signOut(): Promise<void> {
   await cloud()?.auth.signOut();
 }
