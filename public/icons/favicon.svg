@@ -1,44 +1,82 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <radialGradient id="bg" cx="0.3" cy="0.2" r="1">
-      <stop offset="0" stop-color="#26262b"/>
-      <stop offset="1" stop-color="#0b0b0d"/>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c1c22"/>
+      <stop offset="1" stop-color="#0a0a0c"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ff9d4d" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#ff9d4d" stop-opacity="0"/>
     </radialGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e0a15c"/>
+      <stop offset="1" stop-color="#b8743a"/>
+    </linearGradient>
     <radialGradient id="shade" cx="0.35" cy="0.3" r="0.8">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.3"/>
       <stop offset="0.6" stop-color="#ffffff" stop-opacity="0"/>
       <stop offset="1" stop-color="#000000" stop-opacity="0.25"/>
     </radialGradient>
     <clipPath id="sq"><rect width="512" height="512" rx="112"/></clipPath>
   </defs>
   <g clip-path="url(#sq)">
-    <rect width="512" height="512" fill="url(#bg)"/>
-        <!-- faint half court -->
-    <g fill="none" stroke="#25252a" stroke-width="10">
-      <path d="M100 512 V396 H412 V512"/>
-      <path d="M180 396 A76 76 0 0 1 332 396"/>
-      <path d="M30 512 A226 226 0 0 1 482 512"/>
-    </g>
-    <!-- chalk play: X and O, a dashed cut to the ball -->
-    <g fill="none" stroke="#f4f4f2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M112 112 L180 180 M180 112 L112 180" stroke-width="30"/>
-      <circle cx="152" cy="318" r="40" stroke-width="27"/>
-      <path d="M214 146 C 300 136, 352 176, 362 238" stroke-width="19" stroke-dasharray="1 34"/>
-      <path d="M340 236 L363 266 L386 236" stroke-width="19"/>
-    </g>
-    <!-- the ball -->
-    <g transform="translate(366 370)">
-      <ellipse cx="6" cy="86" rx="74" ry="12" fill="#000" opacity="0.35"/>
-      <circle r="82" fill="#f27a1a"/>
-      <circle r="82" fill="url(#shade)"/>
-      <g fill="none" stroke="#1a0d05" stroke-width="8" stroke-linecap="round">
-        <circle r="82"/>
-        <path d="M-82 0 H82 M0 -82 V82"/>
-        <path d="M-55 -61 C -23 -27, -23 27, -55 61 M55 -61 C 23 -27, 23 27, 55 61"/>
+    
+    <!-- the office wall, lit by the screen -->
+    <rect width="512" height="512" fill="url(#wall)"/>
+    <ellipse cx="256" cy="210" rx="250" ry="170" fill="url(#glow)"/>
+    <!-- the big screen: the game on -->
+    <g>
+      <rect x="58" y="64" width="396" height="250" rx="22" fill="#0c0c10"/>
+      <clipPath id="tv"><rect x="72" y="78" width="368" height="222" rx="12"/></clipPath>
+      <g clip-path="url(#tv)">
+        <rect x="72" y="78" width="368" height="222" fill="url(#floor)"/>
+        <!-- court lines, seen from the broadcast angle -->
+        <g fill="none" stroke="#fff4e0" stroke-width="7" opacity="0.9">
+          <path d="M256 78 V300"/>
+          <ellipse cx="256" cy="200" rx="58" ry="30"/>
+          <path d="M72 168 H136 V236 H72"/>
+          <path d="M440 168 H376 V236 H440"/>
+        </g>
+        <path d="M72 172 H132 V232 H72 Z" fill="#d50a0a" opacity="0.85"/>
+        <path d="M440 172 H380 V232 H440 Z" fill="#d50a0a" opacity="0.85"/>
+        <!-- the shot: dotted arc to the ball -->
+        <path d="M186 236 C 230 130, 300 118, 336 150" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 18" opacity="0.9"/>
+        <g transform="translate(350 160)">
+          <circle r="34" fill="#f27a1a"/>
+          <circle r="34" fill="url(#shade)"/>
+          <g fill="none" stroke="#1a0d05" stroke-width="4.5" stroke-linecap="round">
+            <circle r="34"/>
+            <path d="M-34 0 H34 M0 -34 V34"/>
+            <path d="M-23 -25 C -10 -11, -10 11, -23 25 M23 -25 C 10 -11, 10 11, 23 25"/>
+          </g>
+        </g>
+        <!-- score bug -->
+        <rect x="84" y="90" width="92" height="22" rx="4" fill="#0a0a0a" opacity="0.85"/>
+        <rect x="84" y="90" width="26" height="22" rx="4" fill="#d50a0a"/>
       </g>
+      <rect x="236" y="314" width="40" height="30" fill="#0c0c10"/>
     </g>
+    <!-- the desk, with papers and a mug -->
+    <path d="M0 404 H512 V512 H0 Z" fill="#141418"/>
+    <path d="M0 404 H512" stroke="#3a3a44" stroke-width="6"/>
+    <path d="M34 424 L112 418 L118 446 L40 452 Z" fill="#e8e4da" opacity="0.9"/>
+    <path d="M48 432 L100 428 M50 440 L92 437" stroke="#9a968c" stroke-width="3"/>
+    <g transform="translate(430 412)">
+      <path d="M0 0 H34 V30 A6 6 0 0 1 28 36 H6 A6 6 0 0 1 0 30 Z" fill="#d50a0a"/>
+      <path d="M34 8 A9 9 0 0 1 34 26" fill="none" stroke="#d50a0a" stroke-width="5"/>
+    </g>
+    <!-- the manager, from behind, in a high-back chair -->
+    <path d="M140 512 V352 C 140 316, 168 296, 200 296 H312 C 344 296, 372 316, 372 352 V512 Z" fill="#202027"/>
+    <g fill="#040405">
+      <circle cx="256" cy="336" r="47"/>
+      <rect x="236" y="370" width="40" height="26"/>
+      <path d="M128 512 C 128 432, 170 392, 256 392 C 342 392, 384 432, 384 512 Z"/>
+    </g>
+    <!-- screen light catching the head and shoulders -->
+    <path d="M214 314 A47 47 0 0 1 298 314" fill="none" stroke="#ffcf9e" stroke-width="4" opacity="0.6" stroke-linecap="round"/>
+    <path d="M150 452 C 172 414, 210 398, 256 397 C 302 398, 340 414, 362 452" fill="none" stroke="#ffcf9e" stroke-width="4" opacity="0.35" stroke-linecap="round"/>
+    
 
-    <!-- slanted red strap, like the game's headers -->
-    <path d="M0 482 L512 456 V512 H0 Z" fill="#d50a0a"/>
+    <path d="M0 486 L512 462 V512 H0 Z" fill="#d50a0a"/>
   </g>
 </svg>
