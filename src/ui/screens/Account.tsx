@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { cloudConfigured, currentUser, requestPasswordReset, signIn, signOut, signUp, updatePassword } from '../../cloud/cloud';
 import { syncLeague } from '../../cloud/sync';
 import { href, navigate } from '../router';
+import { ArenaScene } from '../ArenaScene';
 
 /** `step`: "reset" after opening a password reset link (signed in, choose a new password), "reset-expired" when the link did not work. */
 export function Account({ step }: { step?: string }) {
@@ -62,18 +63,24 @@ export function Account({ step }: { step?: string }) {
     );
   }
 
+  const title = userEmail ? (step === 'reset' ? 'New password' : 'Your account') : mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Reset password';
   return (
-    <div className="wizard">
-      <header className="wizard-head">
-        <a className="back-link" href={href()}>
+    <ArenaScene>
+      <div className="gate">
+        <a className="gate-back" href={href()}>
           ← Main menu
         </a>
-        <h1>{userEmail ? (step === 'reset' ? 'New password' : 'Account') : mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Reset password'}</h1>
-      </header>
-      <div className="wizard-body narrow">
+        <header className="jumbotron">
+          <span className="jumbo-kicker">NBA Manager · Front office</span>
+          <h1 className="jumbo-title">{title}</h1>
+          <span className="jumbo-ticker">
+            <b>LIVE</b> Real rosters · contracts · official headshots · cloud saves
+          </span>
+        </header>
+        <div className="gate-body">
         {userEmail && step === 'reset' ? (
           <form
-            className="card"
+            className="card pass"
             onSubmit={(e) => {
               e.preventDefault();
               if (password !== password2) return setMessage({ tone: 'error', text: 'The two passwords do not match.' });
@@ -105,7 +112,7 @@ export function Account({ step }: { step?: string }) {
             </button>
           </form>
         ) : userEmail ? (
-          <div className="card">
+          <div className="card pass">
             <p>
               Signed in as <strong>{userEmail}</strong>. The NBA league updates automatically when you open the game.
             </p>
@@ -122,7 +129,7 @@ export function Account({ step }: { step?: string }) {
             </div>
           </div>
         ) : (
-          <form className="card" onSubmit={(e) => void submit(e)}>
+          <form className="card pass" onSubmit={(e) => void submit(e)}>
             <p className="muted" style={{ marginBottom: 16 }}>
               {mode === 'forgot'
                 ? "Enter your account's email. We will send you a link that brings you back here to choose a new password."
@@ -160,8 +167,16 @@ export function Account({ step }: { step?: string }) {
             </button>
           </form>
         )}
-        {message && <p className={message.tone === 'error' ? 'error' : 'tone-good'}>{message.text}</p>}
+        {message && <p className={`gate-msg ${message.tone === 'error' ? 'bad' : 'good'}`}>{message.text}</p>}
+          {!userEmail && (
+            <ul className="gate-perks">
+              <li><span>🏀</span>Every NBA team and player</li>
+              <li><span>📝</span>Real contracts and cap sheets</li>
+              <li><span>☁️</span>Careers on phone and computer</li>
+            </ul>
+          )}
+        </div>
       </div>
-    </div>
+    </ArenaScene>
   );
 }
