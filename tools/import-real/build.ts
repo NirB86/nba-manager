@@ -18,6 +18,7 @@ import {
   type Attributes,
   type CbaSettings,
   type Contract,
+  type DeadMoney,
   type DraftPick,
   type LeagueFile,
   type PastSeason,
@@ -485,10 +486,23 @@ function ratePlayer(b: Bio, rng: Rng): { attributes: Attributes; potential: numb
 
 const cba = readCba();
 const contracts = new Map<string, Contract>();
+/** Salary still owed to players a team waived: it counts on that team's payroll. */
+const deadMoney: DeadMoney[] = [];
 for (const rt of REAL_TEAMS) {
-  for (const r of readTable(page(`/contracts/${rt.bref}.html`), 'contracts')) {
+  const teamId = `t-${rt.abbrev.toLowerCase()}`;
+  const doc = page(`/contracts/${rt.bref}.html`);
+  // Notes per player, newest first ("Waived …", "Traded from …", "Signed …").
+  const notes = new Map<string, string>();
+  for (const cell of doc.querySelectorAll('td[data-stat="notes"]')) {
+    const link = cell.parentNode?.querySelector('[data-stat="player"] a')?.getAttribute('href') ?? '';
+    const id = /\/players\/\w\/([a-z0-9]+)\.html/.exec(link)?.[1];
+    const first = cell.querySelector('li')?.text.trim() ?? cell.text.trim();
+    if (id) notes.set(id, first);
+  }
+  for (const r of readTable(doc, 'contracts')) {
     const id = r.player?.id;
     if (!id) continue;
+    const onRoster = bios.get(id)?.teamId === teamId;
     const years: Contract['years'] = [];
     let option: Contract['option'] = null;
     for (let i = 1; i <= 6; i++) {
@@ -500,11 +514,15 @@ for (const rt of REAL_TEAMS) {
       if (/salary-pl/.test(c.className)) option = { season, type: 'player' };
       else if (/salary-tm/.test(c.className) && !option) option = { season, type: 'team' };
     }
-    if (years.length && years[0]?.season === SEASON) {
-      contracts.set(id, { years, option, kind: 'standard', noTrade: false, signedSeason: SEASON });
-    }
+    if (!years.length || years[0]?.season !== SEASON) continue;
+    if (onRoster) contracts.set(id, { years, option, kind: 'standard', noTrade: false, signedSeason: SEASON });
+    // Waived (or bought out) and still paid by this team: dead money, not a roster spot.
+    else if (/^Waived/i.test(notes.get(id) ?? '')) deadMoney.push({ teamId, playerId: id, name: r.player?.text ?? id, years });
+    // Players not on any roster (free agents) keep the contract row only if no team claims them later.
+    else if (!bios.get(id)?.teamId && !contracts.has(id)) contracts.set(id, { years, option, kind: 'standard', noTrade: false, signedSeason: SEASON });
   }
 }
+if (deadMoney.length) console.log(`Dead money: ${deadMoney.length} waived contracts, $${(deadMoney.reduce((t, d) => t + (d.years[0]?.salary ?? 0), 0) / 1e6).toFixed(1)}M this season`);
 
 // ---------------------------------------------------------------- past seasons
 
@@ -560,6 +578,9 @@ for (const b of people) {
               ? 'minimum'
               : 'standard';
       contract = { ...c, kind };
+    } else if (deadMoney.some((d) => d.playerId === b.id)) {
+      // Waived elsewhere and signed here; the new deal is not listed yet: a one-season minimum contract.
+      contract = buildContract(rng, cba, { firstSeason: SEASON, signedSeason: SEASON, firstYearSalary: cba.minimumSalary, years: 1, kind: 'minimum' });
     } else {
       twoWay++;
       contract = buildContract(rng, cba, { firstSeason: SEASON, signedSeason: SEASON, firstYearSalary: Math.round(cba.minimumSalary * 0.5), years: 1, kind: 'two-way' });
@@ -722,6 +743,7 @@ const league: LeagueFile = {
   players,
   staff,
   draftPicks,
+  ...(deadMoney.length ? { deadMoney } : {}),
 };
 
 const check = validateLeague(JSON.parse(JSON.stringify(league)));

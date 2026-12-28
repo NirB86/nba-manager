@@ -69,7 +69,11 @@ Debug one player's numbers with `DEBUG_PLAYER=<bref id>`, e.g.
 ## Known gaps
 
 - Traded future draft picks are not imported: every team starts with its own.
-- Dead money (salary owed to waived players) is not counted in payroll.
+  Basketball-Reference has no page listing who owns each future pick.
+- Dead money: waived players still listed on a team's contract page (note
+  starting "Waived") become that team's dead money and count on its payroll.
+  A waived player who has signed elsewhere, before his new deal is listed,
+  gets a one-season minimum contract with his new team.
 - Assistant coaches, scouts and medical staff are generated, not real.
 - Speed and vertical have no tracking data behind them and are estimated from
   height, weight, age, steals, blocks and dunks.
