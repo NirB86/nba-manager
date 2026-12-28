@@ -120,7 +120,7 @@ export function Shell({ section, children }: { section: string; children: ReactN
         </a>
       </aside>
 
-      <div className="main">
+      <div className={`main main-${section}`}>
         {team && (
           <header className="topbar">
             <TeamBadge team={team} size={34} />

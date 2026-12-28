@@ -1,6 +1,7 @@
 // A game-night arena drawn entirely in code (no photos): dark bowl, moving
 // spotlights, phone flashes in the crowd, a glossy hardwood floor with court
-// lines, and a ball bouncing at center court. Used behind the sign-in page.
+// lines, and a ball bouncing on the court. Used behind the menu, sign-in, new
+// career and team Home screens.
 
 import { useMemo, type ReactNode } from 'react';
 
@@ -13,7 +14,7 @@ function seeded(n: number) {
   });
 }
 
-export function ArenaScene({ children }: { children: ReactNode }) {
+function SceneLayers() {
   const flashes = useMemo(() => {
     const r = seeded(220);
     return Array.from({ length: 55 }, (_, i) => ({
@@ -25,7 +26,6 @@ export function ArenaScene({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div className="scene">
       <div className="scene-bg" aria-hidden>
         <div className="scene-bowl" />
         <div className="scene-stands" />
@@ -96,7 +96,24 @@ export function ArenaScene({ children }: { children: ReactNode }) {
         <div className="scene-ball-shadow" />
         <div className="scene-vignette" />
       </div>
+  );
+}
+
+/** A full page in the arena: the scene behind, the content on top. */
+export function ArenaScene({ children }: { children: ReactNode }) {
+  return (
+    <div className="scene">
+      <SceneLayers />
       <div className="scene-content">{children}</div>
+    </div>
+  );
+}
+
+/** The arena behind a long page that scrolls: it stays in view while the content moves over it. */
+export function ArenaBackdrop() {
+  return (
+    <div className="scene-sticky" aria-hidden>
+      <SceneLayers />
     </div>
   );
 }

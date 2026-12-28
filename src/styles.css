@@ -1247,3 +1247,19 @@ input, select, textarea { font-size: max(16px, 1em); }
 .menu-textsize { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; margin-top: 22px; padding: 10px 14px; border-radius: 10px; background: rgba(10, 12, 20, .62); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, .12); }
 .menu-textsize > span { font-family: var(--label); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: 13px; color: #ffb347; }
 .menu-textsize .segmented { background: #fff; }
+
+/* ===== Team Home in the arena ===== */
+.main-home { background: #05060a; }
+.home-arena { position: relative; isolation: isolate; }
+.scene-sticky { position: sticky; top: 0; height: 100vh; height: 100dvh; margin: -16px -16px calc(-100dvh + 16px); overflow: hidden; z-index: 0; isolation: isolate; pointer-events: none; }
+.home-arena > :not(.scene-sticky) { position: relative; z-index: 1; }
+.home-arena .section-head h2 { color: #fff; text-shadow: 0 2px 10px rgba(0, 0, 0, .7); }
+.home-arena .section-head a { color: #ffb347; }
+.home-arena .locker,
+.home-arena .honors-soon { padding: 14px 16px; border-radius: 12px; background: rgba(10, 12, 20, .66); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, .12); color: #fff; }
+.home-arena .locker .muted, .home-arena .honors-soon { color: rgba(255, 255, 255, .8); }
+.home-arena .locker-upset li { color: var(--text); }
+.home-arena .injury-line { display: inline-block; padding: 4px 10px; border-radius: 6px; background: rgba(10, 12, 20, .7); color: #fff; }
+.home-arena .short-roster { color: var(--text); }
+.shell:has(.main-home) { background: #05060a; }
+.home-arena .matchup-foot a { color: #ffb347; text-shadow: 0 1px 6px rgba(0, 0, 0, .8); }

@@ -4,6 +4,7 @@ import { dateLabel, advance, advanceToGameDay, finishLiveGame, lastUserGame, nex
 import { allStarDay } from '../../game/awards';
 import { acceptJob, declineOffers, financeView } from '../../game/finance';
 import { answerPress } from '../../game/press';
+import { ArenaBackdrop } from '../ArenaScene';
 import { notify } from '../notify';
 import { ownerExpectation } from '../../game/career';
 import { conferenceRank, leagueWire, ownerMood } from '../../game/news';
@@ -324,7 +325,8 @@ export function Home({ messageId }: { messageId?: string }) {
   const short = roster.length < league.settings.rosterMin && !save.offseason;
 
   return (
-    <>
+    <div className="home-arena">
+      <ArenaBackdrop />
       <MatchupBoard />
       <Ticker />
       {short && (
@@ -451,7 +453,7 @@ export function Home({ messageId }: { messageId?: string }) {
           </a>
         )}
       </Card>
-    </>
+    </div>
   );
 }
 
