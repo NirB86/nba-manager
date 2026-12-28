@@ -34,10 +34,11 @@ import { cacheName, pagesFor } from './fetch';
 import { infoAfter, loadPage, num, readTable, type Row } from './parse';
 import { REAL_TEAMS } from './teams';
 import { headshot, leagueLogo, teamLogo } from './official';
+import { currentSeasonEndYear } from './season';
 
 const [cacheDir, outFile, yearArg] = process.argv.slice(2);
 if (!cacheDir || !outFile) throw new Error('usage: build.ts <cache-dir> <out.json> [season-end-year]');
-const END_YEAR = Number(yearArg ?? 2027);
+const END_YEAR = Number(yearArg ?? currentSeasonEndYear());
 const SEASON = END_YEAR - 1; // league files name a season by the year it starts
 const PREV = END_YEAR - 1; // Basketball-Reference names a season by the year it ends
 

@@ -18,7 +18,8 @@ npm run import:build -- .bref-cache nba-2026-27.league.json 2027
 ```
 
 `2027` is the Basketball-Reference season label for 2026-27 (the year the
-season ends). The fetch step downloads about 77 pages, one every 3.5 seconds
+season ends). Leave it out and both scripts pick the season from today's date:
+from July 1 (the new league year) they import the next season. The fetch step downloads about 77 pages, one every 3.5 seconds
 (Basketball-Reference allows 20 requests a minute), and skips pages already in
 the cache. Delete the cache folder to refresh after trades.
 

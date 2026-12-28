@@ -7,6 +7,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { REAL_TEAMS } from './teams';
+import { currentSeasonEndYear } from './season';
 
 const BASE = 'https://www.basketball-reference.com';
 const DELAY_MS = 3500;
@@ -37,7 +38,7 @@ export const cacheName = (path: string) => path.replace(/^\//, '').replace(/\//g
 async function main() {
   const [dir, yearArg] = process.argv.slice(2);
   if (!dir) throw new Error('usage: fetch.ts <cache-dir> [season-end-year]');
-  const endYear = Number(yearArg ?? 2027);
+  const endYear = Number(yearArg ?? currentSeasonEndYear());
   mkdirSync(dir, { recursive: true });
   const pages = pagesFor(endYear);
   let fetched = 0;
