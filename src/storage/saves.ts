@@ -29,6 +29,8 @@ export interface CareerSettings {
   difficulty: Difficulty;
   /** With "Watch": how to follow games in 2D. */
   watchMode?: 'full' | 'key' | 'crunch';
+  /** First-time guide on Home: steps opened, and whether it was closed. */
+  guide?: { seen: string[]; hidden?: boolean };
   /** The owner's grade for each finished season. */
   reviews?: { season: number; grade: string; wins: number; losses: number; expectation: string }[];
   /** Fired by the owner: pick a new job from the offers. */

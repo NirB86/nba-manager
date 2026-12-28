@@ -5,6 +5,7 @@ import { allStarDay } from '../../game/awards';
 import { acceptJob, declineOffers, financeView } from '../../game/finance';
 import { answerPress } from '../../game/press';
 import { ArenaBackdrop } from '../ArenaScene';
+import { GettingStarted } from './GettingStarted';
 import { notify } from '../notify';
 import { ownerExpectation } from '../../game/career';
 import { conferenceRank, leagueWire, ownerMood } from '../../game/news';
@@ -334,6 +335,7 @@ export function Home({ messageId }: { messageId?: string }) {
           <strong>Only {roster.length} players under contract.</strong> Teams need at least {league.settings.rosterMin}: sign free agents (League → Free agents). Your assistant fills the roster with minimum deals at training camp.
         </a>
       )}
+      <GettingStarted />
       <JobOffers />
       <PressCard />
 

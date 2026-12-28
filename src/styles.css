@@ -1263,3 +1263,19 @@ input, select, textarea { font-size: max(16px, 1em); }
 .home-arena .short-roster { color: var(--text); }
 .shell:has(.main-home) { background: #05060a; }
 .home-arena .matchup-foot a { color: #ffb347; text-shadow: 0 1px 6px rgba(0, 0, 0, .8); }
+
+/* First-time guide */
+.guide { margin: 12px 0; padding: 16px; border-radius: 12px; background: linear-gradient(160deg, #ffffff, #eef0f4); color: var(--text); box-shadow: 0 16px 40px rgba(0, 0, 0, .45); border-top: 5px solid var(--red); }
+.guide-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.guide-kicker { display: block; font-family: var(--label); font-weight: 800; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--red); }
+.guide-head h2 { margin-top: 4px; font-size: 20px; }
+.guide-bar { height: 8px; margin: 12px 0; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+.guide-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--red), #ff8a3d); transition: width .3s; }
+.guide-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 8px; }
+.guide-steps a { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: #fff; color: inherit; font-weight: 400; text-decoration: none; height: 100%; }
+.guide-steps a:hover { border-color: var(--text-3); }
+.guide-steps strong { display: block; font-size: 14px; }
+.guide-steps small { display: block; color: var(--text-3); font-size: 12.5px; line-height: 1.35; margin-top: 2px; }
+.guide-check { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border-strong); display: grid; place-items: center; font-weight: 900; font-size: 13px; color: #fff; }
+.guide-steps li.done .guide-check { background: var(--good); border-color: var(--good); }
+.guide-steps li.done strong { text-decoration: line-through; color: var(--text-3); }
