@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CAP_STATUS_LABEL, capStatus, playerAge, playerOverall, rosterOf, salaryIn, teamName, teamPayroll, type DraftPick, type MultiTrade, type TradeMove } from '../../engine';
-import { acceptCounter, assetLabel, counterOffer, evaluateDeal, proposeDeal, tradeDeadlineDay, tradesOpen, type Counter } from '../../game/trades';
+import { acceptCounter, assetLabel, counterOffer, evaluateDeal, proposeDeal, tradeDeadlineDay, tradesOpen, usedPickIds, type Counter } from '../../game/trades';
 import { useCareer } from '../career-context';
 import { Card, Ovr, PlayerPhoto, TeamBadge } from '../components';
 import { money } from '../format';
@@ -105,7 +105,8 @@ export function Trade({ teamId, playerId }: { teamId?: string; playerId?: string
     setResult({ ok: true, text: 'Their counter is loaded below. Change it and propose your own version.' });
   };
 
-  const picksOf = (id: string) => league.draftPicks.filter((k) => k.ownerTeamId === id).sort((a, b) => a.season - b.season || a.round - b.round);
+  const used = usedPickIds(save);
+  const picksOf = (id: string) => league.draftPicks.filter((k) => k.ownerTeamId === id && !used.has(k.id)).sort((a, b) => a.season - b.season || a.round - b.round);
   const pickLabel = (k: DraftPick) => `${k.season} ${k.round === 1 ? '1st' : '2nd'}${k.originalTeamId !== k.ownerTeamId ? ` (${team(k.originalTeamId)?.abbrev})` : ''}${k.protection ? ` · ${k.protection}` : ''}`;
   const after = teamPayroll(league, me, season) - (verdict.check.salaryOut[me] ?? 0) + (verdict.check.salaryIn[me] ?? 0);
   const canPropose = status.open && verdict.check.valid && moves.length > 0 && !verdict.blocked && verdict.answers.length === partners.length && partners.length > 0;
@@ -126,7 +127,7 @@ export function Trade({ teamId, playerId }: { teamId?: string; playerId?: string
 
   return (
     <>
-      <PageHeader title="Trade" subtitle={!status.open ? status.reason : status.daysLeft === undefined ? 'Offseason: trades are open during free agency' : `Trade deadline in ${status.daysLeft} day${status.daysLeft === 1 ? '' : 's'} (day ${tradeDeadlineDay(save) + 1})`} />
+      <PageHeader title="Trade" subtitle={!status.open ? status.reason : status.draft ? 'Draft day: trade picks and players until the last pick' : status.daysLeft === undefined ? 'Offseason: trades are open during free agency' : `Trade deadline in ${status.daysLeft} day${status.daysLeft === 1 ? '' : 's'} (day ${tradeDeadlineDay(save) + 1})`} />
       <div ref={topRef} className="scroll-anchor" />
       {result && (
         <div className="notice" style={{ borderLeftColor: result.ok ? 'var(--good)' : 'var(--bad)' }}>

@@ -104,6 +104,11 @@ function DraftRoom({ busy, act }: { busy: boolean; act: (fn: () => void) => void
           </div>
         )}
         <div className="draft-actions">
+          {!draftDone(save) && !myTurn && slot && (
+            <a className="btn" href={href('c', save.id, 'trade', slot.teamId)}>
+              Trade for this pick
+            </a>
+          )}
           {!draftDone(save) && !myTurn && (
             <button className="btn" type="button" disabled={busy} onClick={() => act(() => update((s) => simDraft(s, 'until-user')))}>
               Sim to my pick

@@ -10,10 +10,30 @@ export function tradeDeadlineDay(save: SaveGame): number {
   return Math.floor(last * 0.6);
 }
 
-export function tradesOpen(save: SaveGame): { open: boolean; reason?: string; daysLeft?: number } {
+/** Picks already used in the draft under way: they cannot be traded any more. */
+export function usedPickIds(save: SaveGame): Set<string> {
+  const o = save.offseason;
+  if (!o || o.stage !== 'draft') return new Set();
+  return new Set(o.order.slice(0, o.onClock).map((s) => s.pickId).filter((id): id is string => !!id));
+}
+
+/** During the draft, picks not yet made follow their new owner (who is then on the clock). */
+function syncDraftOrder(save: SaveGame) {
+  const o = save.offseason;
+  if (!o || o.stage !== 'draft') return;
+  o.order.forEach((slot, i) => {
+    if (i < o.onClock || !slot.pickId) return;
+    const k = save.league.draftPicks.find((x) => x.id === slot.pickId);
+    if (k) slot.teamId = k.ownerTeamId;
+  });
+}
+
+export function tradesOpen(save: SaveGame): { open: boolean; reason?: string; daysLeft?: number; draft?: boolean } {
   const s = save.season;
   if (s.phase === 'playoffs') return { open: false, reason: 'Trades are closed during the playoffs.' };
   if (save.offseason?.stage === 'free-agency') return { open: true };
+  // Draft day: picks (and players) can be traded until the last pick is made.
+  if (save.offseason?.stage === 'draft') return { open: true, draft: true };
   if (s.phase === 'done') return { open: false, reason: save.offseason ? 'Trades reopen when free agency starts.' : 'Trades reopen in free agency. Start the offseason from the home screen.' };
   const deadline = tradeDeadlineDay(save);
   if (s.day > deadline) return { open: false, reason: 'The trade deadline has passed. Trades reopen after the season.' };
@@ -128,7 +148,8 @@ export function counterOffer(save: SaveGame, deal: MultiTrade, by?: string): Cou
       for (const p of league.players.filter((x) => x.teamId === me && !moving.has(x.id) && !x.contract?.noTrade && x.contract?.kind !== 'two-way')) {
         options.push({ ...current, moves: [...current.moves, { kind: 'player', id: p.id, from: me, to: team }] });
       }
-      for (const k of league.draftPicks.filter((x) => x.ownerTeamId === me && !moving.has(x.id))) {
+      const used = usedPickIds(save);
+      for (const k of league.draftPicks.filter((x) => x.ownerTeamId === me && !moving.has(x.id) && !used.has(x.id))) {
         options.push({ ...current, moves: [...current.moves, { kind: 'pick', id: k.id, from: me, to: team }] });
       }
     }
@@ -178,6 +199,9 @@ export function assetLabel(save: SaveGame, m: TradeMove): string {
   if (!k) return 'a draft pick';
   const owner = league.teams.find((t) => t.id === k.originalTeamId)?.name;
   const whose = owner ? (owner.endsWith('s') ? `the ${owner}'` : `the ${owner}'s`) : 'a';
+  // In the draft under way, the exact slot is known.
+  const slot = save.offseason?.stage === 'draft' ? save.offseason.order.find((s) => s.pickId === k.id) : undefined;
+  if (slot) return `the #${slot.overall} pick (${whose.replace(/^the /, '')} ${k.round === 1 ? '1st' : '2nd'}-rounder)`;
   return `${whose} ${k.season} ${k.round === 1 ? '1st' : '2nd'}-round pick`;
 }
 
@@ -211,13 +235,14 @@ export function completeDeal(original: SaveGame, deal: MultiTrade): SaveGame {
   const sent = deal.moves.filter((m) => m.from === me).map(describe);
   const got = deal.moves.filter((m) => m.to === me).map(describe);
   executeMultiTrade(league, deal);
+  syncDraftOrder(save);
   const partners = deal.teams.filter((t) => t !== me).map((id) => league.teams.find((t) => t.id === id)).filter(Boolean).map((t) => teamName(t!));
   addMessage(save, {
     id: `trade-${Date.now()}`,
     from: 'Assistant GM',
     subject: `Trade completed with the ${partners.join(' and the ')}`,
     body: `We sent ${sent.join(', ') || 'nothing'} and received ${got.join(', ') || 'nothing'}. The new players are on the roster now.`,
-    date: `Day ${save.season.day + 1}`,
+    date: save.offseason ? 'Offseason' : `Day ${save.season.day + 1}`,
     read: false,
   });
   save.season.trades = [...(save.season.trades ?? []), { day: save.season.day, teams: deal.teams, sent, got }];
