@@ -1,4 +1,5 @@
 import { ArenaScene } from '../ArenaScene';
+import { TextSizeControl } from '../TextSizeControl';
 import { useEffect, useRef, useState } from 'react';
 import { deleteSave, exportSave, importSaveFile, listSaves, loadSave, type SaveSummary } from '../../storage/saves';
 import { playerOverall, type LeagueFile } from '../../engine';
@@ -149,6 +150,10 @@ export function MainMenu() {
         </ul>
         <CloudLine onSynced={refresh} />
       </section>
+      </div>
+      <div className="menu-textsize">
+        <span>Text size</span>
+        <TextSizeControl />
       </div>
       <footer className="menu-footer muted small">© 2026 NirB86 · v{__APP_VERSION__} · Your careers are saved on this device</footer>
     </div>

@@ -1242,3 +1242,8 @@ input, select, textarea { font-size: max(16px, 1em); }
 .menu.menu-arena:not(.menu-live) .menu-music { color: #fff; }
 .menu-arena .saves { margin-top: 18px; padding: 16px; border-radius: 12px; background: rgba(10, 12, 20, .66); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 14px 36px rgba(0, 0, 0, .45); }
 .menu-arena .menu-footer { text-shadow: 0 1px 6px rgba(0, 0, 0, .8); color: rgba(255, 255, 255, .75); }
+
+/* Text size control on the main menu */
+.menu-textsize { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; margin-top: 22px; padding: 10px 14px; border-radius: 10px; background: rgba(10, 12, 20, .62); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, .12); }
+.menu-textsize > span { font-family: var(--label); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: 13px; color: #ffb347; }
+.menu-textsize .segmented { background: #fff; }

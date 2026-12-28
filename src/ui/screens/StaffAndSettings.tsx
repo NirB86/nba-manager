@@ -7,6 +7,7 @@ import { attrTone, money, seasonLabel } from '../format';
 import { href } from '../router';
 import { Icon, PageHeader } from '../Shell';
 import { MusicSettings } from '../MusicControls';
+import { TextSizeControl } from '../TextSizeControl';
 import { fireStaff, hireStaff, staffAsk, staffPayroll } from '../../game/staff';
 import { ALBUM } from '../music';
 import { enableNotify, notifySupported, notifyWanted } from '../notify';
@@ -120,6 +121,10 @@ export function Settings() {
     <>
       <PageHeader title="Settings" subtitle={save.name} />
       <MusicSettings />
+      <Card title="Text size">
+        <p className="muted small">Makes everything in the game bigger on this device (zooming with your fingers is turned off).</p>
+        <TextSizeControl />
+      </Card>
       <NotifySettings />
       <Card title="Career">
         <label className="field">
