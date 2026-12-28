@@ -104,9 +104,9 @@ function DraftRoom({ busy, act }: { busy: boolean; act: (fn: () => void) => void
           </div>
         )}
         <div className="draft-actions">
-          {!draftDone(save) && !myTurn && slot && (
-            <a className="btn" href={href('c', save.id, 'trade', slot.teamId)}>
-              Trade for this pick
+          {!draftDone(save) && (
+            <a className="btn" href={href('c', save.id, 'trade')}>
+              Trade picks
             </a>
           )}
           {!draftDone(save) && !myTurn && (
@@ -165,6 +165,32 @@ function DraftRoom({ busy, act }: { busy: boolean; act: (fn: () => void) => void
             </table>
           </div>
         </Card>
+        {!draftDone(save) && (
+          <Card title="Up next">
+            <ol className="draft-board up-next">
+              {o.order.slice(o.onClock, o.onClock + 6).map((sl, i) => {
+                const t = team(sl.teamId);
+                const mine = sl.teamId === me;
+                return (
+                  <li key={sl.overall} className={mine ? 'mine' : ''}>
+                    <span className="draft-no">{sl.overall}</span>
+                    {t && <TeamBadge team={t} size={22} />}
+                    <span className="grow">
+                      <strong>{mine ? 'You' : t?.name}</strong>
+                      <span className="muted small">{i === 0 ? ' · on the clock' : ''}{sl.originalTeamId !== sl.teamId ? ` · via ${team(sl.originalTeamId)?.abbrev ?? ''}` : ''}</span>
+                    </span>
+                    {!mine && (
+                      <a className="btn btn-sm" href={href('c', save.id, 'trade', sl.teamId)}>
+                        Trade
+                      </a>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+            <p className="muted small">Trade for a pick to move up; picks not yet made follow their new team.</p>
+          </Card>
+        )}
         <Card title="Draft board">
           <ol className="draft-board">
             {[...o.made].reverse().slice(0, 30).map((m) => {

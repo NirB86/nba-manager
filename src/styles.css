@@ -1304,3 +1304,5 @@ input, select, textarea { font-size: max(16px, 1em); }
 .bk-champ { display: grid; justify-items: center; gap: 2px; text-align: center; }
 .bk-champ strong { font-family: var(--display); font-style: italic; font-size: 18px; }
 .bk-champ span { font-family: var(--label); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; font-size: 11px; color: #b8860b; }
+.up-next li { display: flex; align-items: center; gap: 8px; }
+.up-next .grow { flex: 1; min-width: 0; }

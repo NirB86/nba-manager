@@ -107,7 +107,9 @@ export function Trade({ teamId, playerId }: { teamId?: string; playerId?: string
 
   const used = usedPickIds(save);
   const picksOf = (id: string) => league.draftPicks.filter((k) => k.ownerTeamId === id && !used.has(k.id)).sort((a, b) => a.season - b.season || a.round - b.round);
-  const pickLabel = (k: DraftPick) => `${k.season} ${k.round === 1 ? '1st' : '2nd'}${k.originalTeamId !== k.ownerTeamId ? ` (${team(k.originalTeamId)?.abbrev})` : ''}${k.protection ? ` · ${k.protection}` : ''}`;
+  // Picks in the draft under way show their slot.
+  const draftSlot = (k: DraftPick) => (save.offseason?.stage === 'draft' ? save.offseason.order.find((sl) => sl.pickId === k.id) : undefined);
+  const pickLabel = (k: DraftPick) => `${draftSlot(k) ? `#${draftSlot(k)!.overall} pick` : `${k.season} ${k.round === 1 ? '1st' : '2nd'}`}${k.originalTeamId !== k.ownerTeamId ? ` (${team(k.originalTeamId)?.abbrev})` : ''}${k.protection ? ` · ${k.protection}` : ''}`;
   const after = teamPayroll(league, me, season) - (verdict.check.salaryOut[me] ?? 0) + (verdict.check.salaryIn[me] ?? 0);
   const canPropose = status.open && verdict.check.valid && moves.length > 0 && !verdict.blocked && verdict.answers.length === partners.length && partners.length > 0;
   const chanceTone = verdict.chance >= 0.6 ? 'var(--good)' : verdict.chance >= 0.3 ? 'var(--warn)' : 'var(--bad)';
