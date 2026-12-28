@@ -1279,3 +1279,28 @@ input, select, textarea { font-size: max(16px, 1em); }
 .guide-check { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border-strong); display: grid; place-items: center; font-weight: 900; font-size: 13px; color: #fff; }
 .guide-steps li.done .guide-check { background: var(--good); border-color: var(--good); }
 .guide-steps li.done strong { text-decoration: line-through; color: var(--text-3); }
+
+/* Playoff bracket */
+.bracket-wrap { overflow-x: auto; margin: 0 -4px; padding: 4px; -webkit-overflow-scrolling: touch; }
+.bracket { display: grid; grid-template-columns: auto auto auto; gap: 14px; align-items: center; min-width: 860px; }
+.bk-side { display: grid; gap: 6px; }
+.bk-conf { font-family: var(--label); font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: .06em; font-size: 13px; color: var(--text-3); text-align: center; }
+.bk-cols { display: grid; grid-template-columns: repeat(3, 118px); gap: 10px; }
+.bk-col { display: flex; flex-direction: column; justify-content: space-around; gap: 10px; min-height: 380px; }
+.bx { border: 1px solid var(--border); border-radius: 6px; background: var(--surface); overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+.bx.live { border-color: var(--red); box-shadow: 0 0 0 2px rgba(213, 10, 10, .15); }
+.bx.tbd { opacity: .55; border-style: dashed; }
+.bx-row { display: flex; align-items: center; gap: 6px; padding: 5px 8px; font-size: 13px; }
+.bx-row + .bx-row { border-top: 1px solid var(--border); }
+.bx-seed { width: 14px; color: var(--text-3); font-size: 11px; text-align: right; }
+.bx-name { flex: 1; font-weight: 700; }
+.bx-wins { font-family: var(--display); font-size: 16px; font-variant-numeric: tabular-nums; }
+.bx-row.won { background: color-mix(in srgb, var(--good) 12%, transparent); }
+.bx-row.won .bx-name { font-weight: 900; }
+.bx-row.lost { color: var(--text-3); }
+.bx-row.mine .bx-name::after { content: ' ★'; color: var(--red); }
+.bk-finals { display: grid; gap: 8px; justify-items: center; width: 140px; }
+.bk-finals .bx { width: 100%; border-width: 2px; }
+.bk-champ { display: grid; justify-items: center; gap: 2px; text-align: center; }
+.bk-champ strong { font-family: var(--display); font-style: italic; font-size: 18px; }
+.bk-champ span { font-family: var(--label); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; font-size: 11px; color: #b8860b; }

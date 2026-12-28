@@ -444,6 +444,95 @@ function SeriesRow({ s }: { s: Series }) {
   );
 }
 
+/** One matchup box in the bracket; empty slots read "TBD". */
+function BracketBox({ s }: { s?: Series }) {
+  const { save } = useCareer();
+  if (!s) {
+    return (
+      <div className="bx tbd">
+        <div className="bx-row"><span className="bx-seed" /><span className="bx-name">TBD</span></div>
+        <div className="bx-row"><span className="bx-seed" /><span className="bx-name">TBD</span></div>
+      </div>
+    );
+  }
+  const row = (x: Series['top'], wins: number) => {
+    const t = teamById(save, x.teamId);
+    const cls = [s.winner === x.teamId ? 'won' : s.winner ? 'lost' : '', x.teamId === save.career.teamId ? 'mine' : ''].join(' ');
+    return (
+      <div className={`bx-row ${cls}`}>
+        <span className="bx-seed">{x.seed}</span>
+        {t && <TeamBadge team={t} size={20} />}
+        <span className="bx-name">{t?.abbrev ?? '?'}</span>
+        <strong className="bx-wins">{wins}</strong>
+      </div>
+    );
+  };
+  return (
+    <div className={`bx ${s.winner ? 'done' : 'live'}`}>
+      {row(s.top, s.wins[0])}
+      {row(s.bottom, s.wins[1])}
+    </div>
+  );
+}
+
+/** The bracket order of a conference's first round: 1v8, 4v5, 3v6, 2v7. */
+const R1_ORDER = [1, 4, 3, 2];
+
+/** West on the left, East on the right, the Finals in the middle. */
+function Bracket() {
+  const { save } = useCareer();
+  const { league, season } = save;
+  const [east, west] = league.conferences;
+  const confs = [west, east].filter(Boolean) as typeof league.conferences;
+  const inConf = (c: string, round: number) => season.series.filter((x) => x.round === round && x.conference === c);
+  const column = (c: string, round: number) => {
+    const list = inConf(c, round);
+    if (round === 1) return R1_ORDER.map((seed) => list.find((x) => x.top.seed === seed || x.bottom.seed === seed));
+    if (round === 2) {
+      // The 1/8/4/5 half first, then the 3/6/2/7 half.
+      const half = (x: Series) => ([1, 8, 4, 5].includes(x.top.seed) || [1, 8, 4, 5].includes(x.bottom.seed) ? 0 : 1);
+      return [0, 1].map((h) => list.find((x) => half(x) === h));
+    }
+    return [list[0]];
+  };
+  const finals = season.series.find((x) => x.round === 4);
+  const champ = season.champion ? teamById(save, season.champion) : undefined;
+  const side = (c: (typeof confs)[number], reverse: boolean) => {
+    const cols = [1, 2, 3].map((r) => (
+      <div key={r} className={`bk-col r${r}`}>
+        {column(c.id, r).map((x, i) => (
+          <BracketBox key={x?.id ?? `${c.id}-${r}-${i}`} s={x} />
+        ))}
+      </div>
+    ));
+    return (
+      <div className={`bk-side ${reverse ? 'rev' : ''}`}>
+        <div className="bk-conf">{c.name.replace(' Conference', '')}</div>
+        <div className="bk-cols">{reverse ? cols.reverse() : cols}</div>
+      </div>
+    );
+  };
+  return (
+    <div className="bracket-wrap">
+      <div className="bracket">
+        {confs[0] && side(confs[0], false)}
+        <div className="bk-finals">
+          <div className="bk-conf">NBA Finals</div>
+          <BracketBox s={finals} />
+          {champ && (
+            <div className="bk-champ">
+              <TeamBadge team={champ} size={40} />
+              <strong>{champ.name}</strong>
+              <span>Champions</span>
+            </div>
+          )}
+        </div>
+        {confs[1] && side(confs[1], true)}
+      </div>
+    </div>
+  );
+}
+
 export function PlayoffsView() {
   const { save } = useCareer();
   const { season } = save;
@@ -462,6 +551,9 @@ export function PlayoffsView() {
           </div>
         </Card>
       )}
+      <Card title="Bracket">
+        <Bracket />
+      </Card>
       {rounds.map((r) => (
         <Card key={r} title={ROUND_NAME[r]}>
           <div className="series-grid">
